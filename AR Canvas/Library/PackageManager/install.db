@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "packages": {
+    "com.ptc.vuforia.engine": {
+      "tarball": {
+        "hash": "58134fb7b42201fcde4d9f3b47982aa2",
+        "mtime": 1756904913000,
+        "size": 138293552,
+        "localPath": "/Users/evan/Documents/General School/Year 5/CST480/Course Project/CST480-AR-Canvas/AR Canvas/Packages/com.ptc.vuforia.engine-11.4.4.tgz"
+      }
+    }
+  }
+}
