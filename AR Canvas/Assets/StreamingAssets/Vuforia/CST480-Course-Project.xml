@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <QCARConfig>
   <Tracking>
-    <ImageTarget name="stylus-tip" size="0.031496 0.031496" />
+    <ImageTarget name="stylus-tip" size="1.300000 1.149764" />
   </Tracking>
 </QCARConfig>
