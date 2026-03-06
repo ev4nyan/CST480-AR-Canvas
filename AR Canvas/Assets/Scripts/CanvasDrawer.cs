@@ -7,6 +7,7 @@ public class CanvasDrawer : MonoBehaviour
     [SerializeField] private int textureWidth = 1024;
     [SerializeField] private int textureHeight = 1024;
     [SerializeField] private Color backgroundColor = Color.white;
+    [SerializeField] private bool transparentBackground = false;
     
     [Header("UI Reference")]
     [SerializeField] private RawImage targetRawImage;
@@ -14,6 +15,9 @@ public class CanvasDrawer : MonoBehaviour
     private Texture2D drawTexture;
     private Color32[] pixels;
     private bool needsUpdate = false;
+    
+    public int TextureWidth => textureWidth;
+    public int TextureHeight => textureHeight;
 
     private void Start()
     {
@@ -26,11 +30,18 @@ public class CanvasDrawer : MonoBehaviour
         drawTexture.filterMode = FilterMode.Bilinear;
         
         pixels = new Color32[textureWidth * textureHeight];
-        Color32 bgColor = backgroundColor;
+        
+        Color bgColor = backgroundColor;
+        if (transparentBackground)
+        {
+            bgColor.a = 0;
+        }
+        
+        Color32 bgColor32 = bgColor;
         
         for (int i = 0; i < pixels.Length; i++)
         {
-            pixels[i] = bgColor;
+            pixels[i] = bgColor32;
         }
         
         drawTexture.SetPixels32(pixels);
@@ -91,11 +102,17 @@ public class CanvasDrawer : MonoBehaviour
 
     public void ClearCanvas()
     {
-        Color32 bgColor = backgroundColor;
+        Color bgColor = backgroundColor;
+        if (transparentBackground)
+        {
+            bgColor.a = 0;
+        }
+        
+        Color32 bgColor32 = bgColor;
         
         for (int i = 0; i < pixels.Length; i++)
         {
-            pixels[i] = bgColor;
+            pixels[i] = bgColor32;
         }
         
         needsUpdate = true;

@@ -1,21 +1,21 @@
 using UnityEngine;
 using Vuforia;
 
-public class ImageTargetRaycaster : MonoBehaviour
+public class StylusToScreenDrawing : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private ObserverBehaviour imageTarget;
-    [SerializeField] private Transform raycastOrigin;
-    [SerializeField] private Canvas targetCanvas;
+    [SerializeField] private Transform stylusTransform;
+    [SerializeField] private RectTransform canvasRectTransform;
     [SerializeField] private CanvasDrawer canvasDrawer;
-    
-    [Header("Raycast Settings")]
-    [SerializeField] private float raycastDistance = 10f;
-    [SerializeField] private LayerMask canvasLayer;
+    [SerializeField] private Camera arCamera;
     
     [Header("Drawing Settings")]
     [SerializeField] private float circleRadius = 10f;
     [SerializeField] private Color drawColor = Color.red;
+    
+    [Header("Debug")]
+    [SerializeField] private bool enableDebugLogs = true;
     
     [Header("Performance")]
     [SerializeField] private float targetFPS = 15f;
@@ -33,9 +33,9 @@ public class ImageTargetRaycaster : MonoBehaviour
             imageTarget.OnTargetStatusChanged += OnTargetStatusChanged;
         }
         
-        if (raycastOrigin == null)
+        if (arCamera == null)
         {
-            raycastOrigin = transform;
+            arCamera = Camera.main;
         }
     }
 
@@ -63,57 +63,83 @@ public class ImageTargetRaycaster : MonoBehaviour
         if (timeSinceLastUpdate >= updateInterval)
         {
             timeSinceLastUpdate = 0f;
-            PerformRaycast();
+            HandleInput();
         }
     }
 
-    private void PerformRaycast()
+    private void HandleInput()
     {
-        Ray ray = new Ray(raycastOrigin.position, raycastOrigin.forward);
-        RaycastHit hit;
+        if (stylusTransform == null || canvasDrawer == null || canvasRectTransform == null || arCamera == null)
+            return;
         
-        if (Physics.Raycast(ray, out hit, raycastDistance, canvasLayer))
+        Vector3 stylusScreenPos = arCamera.WorldToScreenPoint(stylusTransform.position);
+        
+        if (enableDebugLogs)
         {
-            if (hit.collider.gameObject == targetCanvas.gameObject || 
-                hit.collider.transform.IsChildOf(targetCanvas.transform))
+            Debug.Log($"Stylus World Pos: {stylusTransform.position}, Screen Pos: {stylusScreenPos}");
+        }
+        
+        if (stylusScreenPos.z > 0)
+        {
+            Vector2 localPoint;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                canvasRectTransform, 
+                stylusScreenPos, 
+                null,
+                out localPoint))
             {
-                Vector2 localPoint;
-                RectTransform canvasRect = targetCanvas.GetComponent<RectTransform>();
+                Vector2 textureCoord = ConvertToTextureCoordinates(localPoint, canvasRectTransform);
                 
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    canvasRect, 
-                    Camera.main.WorldToScreenPoint(hit.point), 
-                    targetCanvas.worldCamera, 
-                    out localPoint))
+                if (enableDebugLogs)
                 {
-                    Vector2 textureCoord = ConvertToTextureCoordinates(localPoint, canvasRect);
-                    
-                    if (canvasDrawer != null)
-                    {
-                        canvasDrawer.DrawCircle(textureCoord, circleRadius, drawColor);
-                    }
+                    Debug.Log($"Local Point: {localPoint}, Texture Coord: {textureCoord}, Canvas Size: {canvasRectTransform.rect.size}");
                 }
+                
+                canvasDrawer.DrawCircle(textureCoord, circleRadius, drawColor);
             }
         }
     }
 
     private Vector2 ConvertToTextureCoordinates(Vector2 localPoint, RectTransform canvasRect)
     {
-        float width = canvasRect.rect.width;
-        float height = canvasRect.rect.height;
+        float canvasWidth = canvasRect.rect.width;
+        float canvasHeight = canvasRect.rect.height;
         
-        float x = localPoint.x + width / 2f;
-        float y = localPoint.y + height / 2f;
+        float normalizedX = (localPoint.x + canvasWidth / 2f) / canvasWidth;
+        float normalizedY = (localPoint.y + canvasHeight / 2f) / canvasHeight;
         
-        return new Vector2(x, y);
+        float textureX = normalizedX * canvasDrawer.TextureWidth;
+        float textureY = normalizedY * canvasDrawer.TextureHeight;
+        
+        return new Vector2(textureX, textureY);
     }
 
     private void OnDrawGizmos()
     {
-        if (raycastOrigin != null && isTracking)
+        if (stylusTransform != null && isTracking)
         {
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawRay(raycastOrigin.position, raycastOrigin.forward * raycastDistance);
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(stylusTransform.position, 0.01f);
         }
+    }
+    
+    public void SetDrawColor(Color color)
+    {
+        drawColor = color;
+    }
+    
+    public void SetCircleRadius(float radius)
+    {
+        circleRadius = Mathf.Max(1f, radius);
+    }
+    
+    public Color GetDrawColor()
+    {
+        return drawColor;
+    }
+    
+    public float GetCircleRadius()
+    {
+        return circleRadius;
     }
 }
