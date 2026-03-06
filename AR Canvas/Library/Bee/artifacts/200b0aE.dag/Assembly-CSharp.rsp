@@ -431,6 +431,7 @@
 -analyzer:"/Applications/Unity/Hub/Editor/6000.0.62f1/Unity.app/Contents/Tools/Unity.SourceGenerators/Unity.SourceGenerators.dll"
 -analyzer:"/Applications/Unity/Hub/Editor/6000.0.62f1/Unity.app/Contents/Tools/Unity.SourceGenerators/Unity.UIToolkit.SourceGenerator.dll"
 "Assets/Scripts/CanvasDrawer.cs"
+"Assets/Scripts/DrawingUIController.cs"
 "Assets/Scripts/ImageTargetRaycaster.cs"
 "Assets/TutorialInfo/Scripts/Readme.cs"
 -langversion:9.0
