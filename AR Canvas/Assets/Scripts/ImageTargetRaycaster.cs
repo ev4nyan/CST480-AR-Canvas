@@ -142,4 +142,10 @@ public class StylusToScreenDrawing : MonoBehaviour
     {
         return circleRadius;
     }
+
+    public void ClearCanvas()
+    {
+        if (canvasDrawer != null)
+            canvasDrawer.ClearCanvas();
+    }
 }

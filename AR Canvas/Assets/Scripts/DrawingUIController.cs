@@ -9,6 +9,7 @@ public class DrawingUIController : MonoBehaviour
     [Header("Tool Buttons")]
     [SerializeField] private Button pencilButton;
     [SerializeField] private Button eraserButton;
+    [SerializeField] private Button clearButton;
     
     [Header("Color Buttons (12 colors)")]
     [SerializeField] private Button[] colorButtons;
@@ -59,7 +60,10 @@ public class DrawingUIController : MonoBehaviour
         
         if (eraserButton != null)
             eraserButton.onClick.AddListener(SetEraserMode);
-        
+
+        if (clearButton != null)
+            clearButton.onClick.AddListener(ClearCanvas);
+
         if (plusButton != null)
             plusButton.onClick.AddListener(IncreaseSize);
         
@@ -104,6 +108,12 @@ public class DrawingUIController : MonoBehaviour
         }
         
         UpdateButtonHighlight(eraserButton, pencilButton);
+    }
+
+    public void ClearCanvas()
+    {
+        if (drawingScript != null)
+            drawingScript.ClearCanvas();
     }
 
     public void SelectColor(int colorIndex)

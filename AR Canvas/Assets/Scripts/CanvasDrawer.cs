@@ -18,6 +18,7 @@ public class CanvasDrawer : MonoBehaviour
     
     public int TextureWidth => textureWidth;
     public int TextureHeight => textureHeight;
+    public Texture2D DrawTexture => drawTexture;
 
     private void Start()
     {
@@ -115,7 +116,21 @@ public class CanvasDrawer : MonoBehaviour
             pixels[i] = bgColor32;
         }
         
-        needsUpdate = true;
+        // Apply immediately so the cleared texture is visible
+        if (drawTexture != null)
+        {
+            drawTexture.SetPixels32(pixels);
+            drawTexture.Apply();
+            needsUpdate = false;
+        }
+        else
+        {
+            needsUpdate = true;
+        }
+        
+        // If the RawImage was showing something else (e.g. generated image), show the canvas again
+        if (targetRawImage != null)
+            targetRawImage.texture = drawTexture;
     }
 
     public void SetPixel(Vector2 position, Color color)
@@ -129,6 +144,23 @@ public class CanvasDrawer : MonoBehaviour
             pixels[index] = color;
             needsUpdate = true;
         }
+    }
+
+    public byte[] GetPngBytes()
+    {
+        if (drawTexture == null)
+        {
+            return null;
+        }
+
+        if (needsUpdate)
+        {
+            drawTexture.SetPixels32(pixels);
+            drawTexture.Apply();
+            needsUpdate = false;
+        }
+
+        return drawTexture.EncodeToPNG();
     }
 
     private void OnDestroy()
